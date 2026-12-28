@@ -6,7 +6,12 @@
 	
 	<Target Name="CopyPetraFrameworkFiles"	BeforeTargets="CoreCompile"	Condition="Exists('$(ProjectDir)project.godot')">
 
-		<Message Importance="High" Text="[Petra Framework] Using build version 0.2.0 Beta 033" />
+		<!-- NuGet installs the package into a folder named after its version, so this always matches the release -->
+		<PropertyGroup>
+			<PetraFrameworkBuildVersion>$([System.IO.Path]::GetFileName($([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))))</PetraFrameworkBuildVersion>
+		</PropertyGroup>
+
+		<Message Importance="High" Text="[Petra Framework] Using build version $(PetraFrameworkBuildVersion)" />
 		<Message Importance="High"
 				 Text="[Petra Framework] Synchronizing framework assets into Godot project.&#10;@(PetraPackages->'    [Petra Framework] Added: %(Identity)', '&#10;')" />
 
