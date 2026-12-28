@@ -6,6 +6,12 @@
 	
 	<Target Name="CopyPetraFrameworkFiles"	BeforeTargets="CoreCompile"	Condition="Exists('$(ProjectDir)project.godot')">
 
+		<!-- NuGet installs the package into a folder named after its version, so this always matches the release -->
+		<PropertyGroup>
+			<PetraFrameworkBuildVersion>$([System.IO.Path]::GetFileName($([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))))</PetraFrameworkBuildVersion>
+		</PropertyGroup>
+
+		<Message Importance="High" Text="[Petra Framework] Using build version $(PetraFrameworkBuildVersion)" />
 		<Message Importance="High"
 				 Text="[Petra Framework] Synchronizing framework assets into Godot project.&#10;@(PetraPackages->'    [Petra Framework] Added: %(Identity)', '&#10;')" />
 
@@ -13,12 +19,16 @@
 			Condition="'@(PetraGodotFiles)' == ''"
 			Text="[Petra Framework] No framework files were found to be added." />
 
+		<!-- Files from the last build are already listed by the SDK. Its paths are relative, so these must be too, and the files must still exist to be found -->
+		<ItemGroup>
+			<Compile Remove="PetraFramework\**\*.cs" />
+		</ItemGroup>
+
 		<RemoveDir Directories="$(ProjectDir)PetraFramework" Condition="Exists('$(ProjectDir)PetraFramework')" />
 		
 		<Copy SourceFiles="@(PetraGodotFiles)" DestinationFiles="@(PetraGodotFiles->'%(DestFolder)%(RecursiveDir)%(Filename)%(Extension)')" ContinueOnError="true" />
 		
 		<ItemGroup>
-			<Compile Remove="$(ProjectDir)PetraFramework\**\*.cs" />
 			<Compile Include="@(PetraGodotFiles->'%(DestFolder)%(RecursiveDir)%(Filename)%(Extension)')" />
 		</ItemGroup>
 	</Target>
